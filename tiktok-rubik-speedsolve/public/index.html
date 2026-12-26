@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <base href="/" />
+  <title>RUBIK SPEEDSOLVE LIVE — Studio Cockpit</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div id="studio-shell">
+    <!-- CỘT TRÁI: SÂN KHẤU 3D 9:16 CHUẨN GỐC 1080×1920 -->
+    <section id="stage-column">
+      <div id="stage-topbar" class="cockpit-only">
+        <div class="brand-badge">
+          <span class="dot-live"></span>
+          <span>RUBIK 3D LIVE · 1080×1920</span>
+          <span id="stage-fps-badge" class="fps-pill">3D · 60 FPS</span>
+        </div>
+        <div class="stage-quick-actions">
+          <button id="btn-admin-audio" class="btn-mini" title="Bật/tắt âm thanh trên trang Admin">🔇 Loa Admin: TẮT</button>
+          <button id="btn-room-next-top" class="btn-mini" title="Chuyển sang phòng tiếp theo">✨ Đổi Phòng</button>
+          <button id="btn-skip-top" class="btn-mini warn" title="Chuyển ngay sang lượt tiếp theo">⏭ Bỏ Qua</button>
+          <a id="link-open-stage" class="btn-mini primary" href="/?view=stage" target="_blank" rel="noopener">↗ Mở Tab Stage</a>
+        </div>
+      </div>
+
+      <div id="stage-viewport">
+        <div id="game-stage">
+          <canvas id="base" width="1080" height="1920"></canvas>
+          <canvas id="front" width="1080" height="1920"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN STUDIO COCKPIT -->
+    <aside id="cockpit-column" class="cockpit-only">
+      <!-- KHUNG 1: KẾT NỐI TIKTOK LIVE + LINK STUDIO lvh.me -->
+      <div class="panel-card connect-card">
+        <div class="card-head">
+          <h2>📡 Kết Nối TikTok LIVE</h2>
+          <span id="live-status-badge" class="status-badge disconnected">Chưa kết nối</span>
+        </div>
+
+        <div class="connect-row">
+          <input id="input-tiktok-user" type="text" placeholder="Nhập @username TikTok đang LIVE" autocomplete="off" />
+          <button id="btn-connect-live" class="btn primary">Kết nối LIVE</button>
+          <button id="btn-disconnect-live" class="btn danger hidden">Ngắt</button>
+        </div>
+        <div id="live-error-msg" class="error-msg hidden"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Đã Giải</div>
+            <div id="kpi-solves" class="kpi-val">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Kỷ Lục BEST</div>
+            <div id="kpi-best" class="kpi-val gold">–.––</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Quà / Xu</div>
+            <div id="kpi-gifts" class="kpi-val pink">0 · 0 xu</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Hàng Đợi</div>
+            <div id="kpi-queue" class="kpi-val cyan">0</div>
+          </div>
+        </div>
+
+        <div class="studio-link-box">
+          <div class="studio-link-head">
+            <span>🎬 Link dán vào TikTok LIVE Studio / OBS</span>
+            <span class="res-tag">Độ phân giải tùy chỉnh: 1080 × 1920</span>
+          </div>
+          <div class="studio-link-row">
+            <input id="input-studio-url" type="text" readonly value="http://lvh.me:3895/?view=stage" />
+            <button id="btn-copy-studio" class="btn accent">📋 Copy Link Studio</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5 TAB CHỨC NĂNG -->
+      <div class="panel-card tabs-card">
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="spaces">✨ Không Gian</button>
+          <button class="tab-btn" data-tab="sim">🧪 Giả Lập</button>
+          <button class="tab-btn" data-tab="controls">🎛️ Điều Khiển</button>
+          <button class="tab-btn" data-tab="queue">📋 Hàng Đợi</button>
+          <button class="tab-btn" data-tab="tiers">🎁 Mốc Quà</button>
+        </div>
+
+        <!-- TAB 1: KHÔNG GIAN THI ĐẤU (12 PHÒNG + 16 TÔNG SÁNG + BỐ CỤC + TAY ÁO + LỀ LIVE) -->
+        <div id="tab-spaces" class="tab-pane active">
+          <div class="space-head-row">
+            <div>
+              <div class="space-title">✨ Không gian thi đấu</div>
+              <div id="active-room-meta" class="space-sub">Làng thỏ dâu · Thảm caro thêu thỏ · Đồng hồ tai thỏ</div>
+            </div>
+            <button id="btn-room-next" class="btn-mini primary">▶ Phòng tiếp theo</button>
+          </div>
+
+          <!-- 12 KHÔNG GIAN THI ĐẤU (ID 16..27) -->
+          <div id="worlds-grid" class="room-grid"></div>
+
+          <!-- 16 TÔNG SÁNG CỦA SÀN THI ĐẤU (ID 0..15) -->
+          <details id="tones-details" class="tones-details" open>
+            <summary>16 tông sáng của sàn thi đấu</summary>
+            <div id="tones-grid" class="room-grid"></div>
+          </details>
+
+          <!-- 20 MẪU BÀN TAY & PHỤ KIỆN 3D (CHỌN 1 CHẠM) -->
+          <div class="hand-picker-box">
+            <div class="hand-picker-head">
+              <span>✋ Chọn cánh tay &amp; phụ kiện 3D (20 mẫu)</span>
+              <small id="active-hand-meta">1 · Zán Nỉ xanh đen · Tay chuẩn LIVE</small>
+            </div>
+            <div id="hands-grid" class="hand-grid"></div>
+            <div class="finger-size-bar">
+              <div class="finger-size-top">
+                <span>🖐️ Cỡ ngón tay (nhỏ ↔ to): <strong id="lbl-finger-size">100%</strong></span>
+                <div class="finger-size-btns">
+                  <button type="button" id="btn-finger-dec" class="btn-mini" title="Giảm 5%">−5%</button>
+                  <button type="button" id="btn-finger-reset" class="btn-mini" title="Về mặc định 100%">100%</button>
+                  <button type="button" id="btn-finger-inc" class="btn-mini" title="Tăng 5%">+5%</button>
+                </div>
+              </div>
+              <input id="range-finger-size" type="range" min="60" max="140" step="1" value="100" />
+            </div>
+          </div>
+
+          <!-- BỐ CỤC LIVE / TAY VÀ ÁO / LỀ AN TOÀN LIVE -->
+          <div class="opts-3">
+            <div class="control-group">
+              <label>Bố cục LIVE</label>
+              <select id="sel-frame">
+                <option value="-1">Theo phòng</option>
+                <option value="0">1 · Hai hàng dưới</option>
+                <option value="1">2 · Quà phía trên</option>
+                <option value="2">3 · Hàng chờ bên phải</option>
+                <option value="3">4 · Hàng chờ phía trên</option>
+                <option value="4">5 · Quà và lượt bên phải</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Tay và áo (20 mẫu + theo phòng)</label>
+              <select id="sel-coat">
+                <option value="anhguotzan">1 · Zán Nỉ xanh đen (Chuẩn LIVE)</option>
+                <option value="photo1">2 · Len xanh đen mảnh</option>
+                <option value="hand_watch">3 · Đồng hồ bạc &amp; Chuỗi xanh</option>
+                <option value="hand_bare_m">4 · Tay trần gân nổi</option>
+                <option value="hand_diamond">5 · Tay trần &amp; Nhẫn kim cương</option>
+                <option value="hand_chiffon">6 · Voan bèo &amp; Móng thạch hồng</option>
+                <option value="hand_rosegold">7 · Áo trắng &amp; Nhẫn vàng hồng</option>
+                <option value="hand_daisy">8 · Len xanh pastel &amp; Nhẫn hoa</option>
+                <option value="hand_layered">9 · Len 2 lớp xám-be &amp; Nhẫn bạc</option>
+                <option value="hand_ruby">10 · Tay trần &amp; Nhẫn đá hồng</option>
+                <option value="hoodie_black">11 · Hoodie đen · French-tip</option>
+                <option value="suit_goldwatch">12 · Vest đen · Đồng hồ vàng</option>
+                <option value="bare_silverchain">13 · Tay trần · Lắc xích bạc</option>
+                <option value="street_obsidian">14 · Xám than · Nhẫn đá đen</option>
+                <option value="gel_red">15 · Len đỏ rượu · Móng gel đỏ</option>
+                <option value="gel_pink">16 · Len hồng · Móng gel dâu</option>
+                <option value="gel_lilac">17 · Len tím · Móng lavender</option>
+                <option value="gel_mint">18 · Len bạc hà · Móng gel mint</option>
+                <option value="sport_sleeve">19 · Tay thể thao đen</option>
+                <option value="pro_gloves">20 · Găng tốc độ đen carbon</option>
+                <option value="natural">Theo phòng · Móng tự nhiên</option>
+                <option value="auto">Theo phòng · Gel bóng nhẹ</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Lề an toàn LIVE</label>
+              <select id="sel-inset">
+                <option value="0">Theo mẫu 9:16</option>
+                <option value="6">6% · Chừa hai bên</option>
+                <option value="10">10% · Bình luận cao</option>
+                <option value="12">12% · Thu gọn tối đa</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="layout-hint-text" class="hint-line"></div>
+
+          <div class="opts-2">
+            <div class="control-group">
+              <label>Xếp 4 bục thi đấu</label>
+              <select id="sel-stand-plan">
+                <option value="-1">Theo phòng</option>
+                <option value="0">Hai tầng</option>
+                <option value="1">Cánh cung</option>
+                <option value="2">Ngang hàng</option>
+                <option value="3">Bậc trái</option>
+                <option value="4">Bậc phải</option>
+                <option value="5">So le</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Tự đổi phòng mỗi (phút)</label>
+              <div class="inline-row">
+                <input id="chk-room-auto" type="checkbox" />
+                <input id="input-room-minutes" type="number" min="1" max="1440" value="5" style="width:74px" />
+                <span class="unit-lbl">phút</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="toggle-grid compact">
+            <label class="switch-row">
+              <input id="chk-guides" type="checkbox" />
+              <span>Khung xanh an toàn (chỉ hiện xem trước)</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-room-audio" type="checkbox" checked />
+              <span>Tiếng hiệu ứng chuyển phòng</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-gift-world" type="checkbox" checked />
+              <span>Ánh sáng sân khấu đổi theo quà</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-host-card" type="checkbox" checked />
+              <span>Hiện bảng kênh Host &amp; giờ Việt Nam</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- TAB 2: GIẢ LẬP & TEST -->
+        <div id="tab-sim" class="tab-pane">
+          <div class="row-2">
+            <div class="control-group">
+              <label>Tên người test</label>
+              <input id="sim-username" type="text" value="Bảo Nam" placeholder="Nhập tên giả lập..." />
+            </div>
+            <div class="control-group">
+              <label>Combo số lượng</label>
+              <select id="sim-combo">
+                <option value="1">×1</option>
+                <option value="2">×2</option>
+                <option value="3">×3</option>
+                <option value="5">×5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Chọn ảnh Avatar test từ máy (tùy chọn)</label>
+            <div class="inline-row">
+              <input id="file-sim-avatar" type="file" accept="image/*" />
+              <button id="btn-clear-sim-avatar" class="btn-mini">Dùng mẫu</button>
+            </div>
+          </div>
+
+          <div class="section-sub">🎁 Bấm 1 chạm giả lập Quà tặng (nhảy lượt ngay!)</div>
+          <div id="sim-gift-grid" class="sim-gift-grid"></div>
+
+          <div class="section-sub">💬 Tương tác khác</div>
+          <div class="sim-extra-row">
+            <button id="btn-sim-follow" class="btn purple">👑 Giả lập Follow</button>
+            <button id="btn-sim-comment" class="btn cyan">💬 Comment "Me"</button>
+            <button id="btn-sim-like" class="btn pink">❤️ +500 Tim</button>
+            <button id="btn-sim-skip" class="btn warn">⏭ Nhảy Lượt</button>
+          </div>
+        </div>
+
+        <!-- TAB 3: ĐIỀU KHIỂN -->
+        <div id="tab-controls" class="tab-pane">
+          <div class="control-group">
+            <label>Tốc độ giải Rubik: <strong id="lbl-speed">1.00x</strong></label>
+            <input id="range-speed" type="range" min="0.5" max="2.2" step="0.05" value="1.0" />
+          </div>
+
+          <div class="row-2">
+            <div class="control-group">
+              <label>Tiếng xoay cơ: <strong id="lbl-vol">72%</strong></label>
+              <input id="range-volume" type="range" min="0" max="100" step="1" value="72" />
+            </div>
+            <div class="control-group">
+              <label>Tiếng năng lượng quà: <strong id="lbl-power-vol">68%</strong></label>
+              <input id="range-power-volume" type="range" min="0" max="100" step="1" value="68" />
+            </div>
+          </div>
+
+          <div class="toggle-grid">
+            <label class="switch-row">
+              <input id="chk-auto-demo" type="checkbox" checked />
+              <span>Tự chạy Auto Demo khi hàng đợi trống</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-follow-enabled" type="checkbox" checked />
+              <span>Thưởng giải 3×3 Hoàng kim khi Follow</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-comment-enabled" type="checkbox" checked />
+              <span>Nhận Comment xếp hàng giải 3×3</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-board" type="checkbox" checked />
+              <span>Hiện Bảng 7 Quà trên sân khấu</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-shelf" type="checkbox" checked />
+              <span>Đặt Rubik đã giải lên 4 bục &amp; kệ</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-confetti" type="checkbox" checked />
+              <span>Hiệu ứng năng lượng &amp; pháo hoa quà</span>
+            </label>
+            <label class="switch-row">
+              <input id="chk-activity" type="checkbox" checked />
+              <span>Hiện dải thông báo hoạt động LIVE</span>
+            </label>
+          </div>
+
+          <div class="row-2">
+            <div class="control-group">
+              <label>Chế độ lọc Comment</label>
+              <select id="sel-comment-mode">
+                <option value="all">Nhận tất cả Comment</option>
+                <option value="keywords">Chỉ nhận theo từ khóa</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label>Ngôn ngữ sân khấu</label>
+              <select id="sel-stage-lang">
+                <option value="vi">Tiếng Việt (VI)</option>
+                <option value="en">English (EN)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Từ khóa Comment (phân tách dấu phẩy)</label>
+            <input id="input-comment-kws" type="text" value="me, tôi, toi, tui, rubik, cube, xoay" />
+          </div>
+
+          <div class="row-2">
+            <div class="control-group">
+              <label>Tên thương hiệu / Host</label>
+              <input id="input-brand" type="text" value="RUBIK SPEEDSOLVE" />
+            </div>
+            <div class="control-group">
+              <label>Dòng chạy Banner (tùy chọn)</label>
+              <input id="input-banner" type="text" placeholder="vd: Tặng quà xoay khối 12x12!" />
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label>Ảnh đại diện thẻ kênh Host (tùy chọn)</label>
+            <input id="file-host-photo" type="file" accept="image/*" />
+          </div>
+
+          <div class="danger-actions">
+            <button id="btn-toggle-pause" class="btn-mini">⏸ Tạm dừng</button>
+            <button id="btn-reset-best" class="btn-mini">⏱ Đặt lại BEST</button>
+            <button id="btn-reset-shelf" class="btn-mini">🏛 Xóa 4 bục &amp; kệ</button>
+            <button id="btn-reset-stats" class="btn-mini warn">🗑 Xóa Thống Kê</button>
+          </div>
+        </div>
+
+        <!-- TAB 4: HÀNG ĐỢI & LOG -->
+        <div id="tab-queue" class="tab-pane">
+          <div class="queue-header">
+            <span>Hàng đợi hiện tại (<strong id="lbl-queue-total">0</strong>)</span>
+            <button id="btn-clear-queues" class="btn-mini warn">Xóa hàng đợi</button>
+          </div>
+          <div id="cockpit-queue-list" class="scroll-list small"></div>
+
+          <div class="queue-header" style="margin-top:10px;">
+            <span>Nhật ký sự kiện LIVE</span>
+          </div>
+          <div id="cockpit-log-list" class="scroll-list"></div>
+        </div>
+
+        <!-- TAB 5: MỐC QUÀ -->
+        <div id="tab-tiers" class="tab-pane">
+          <div class="tiers-help">
+            Tùy chỉnh số xu, cỡ khối Rubik (<code>2</code>–<code>150</code>) và bộ hiệu ứng cho từng mốc quà. 7 món cố định hiện trực tiếp lên bảng quà sân khấu.
+          </div>
+          <div id="tiers-editor-list" class="tiers-list"></div>
+          <div class="tiers-actions">
+            <button id="btn-save-tiers" class="btn primary">💾 Lưu Mốc Quà</button>
+            <button id="btn-reset-tiers" class="btn">↺ Mặc Định</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- 3D Rubik & Catmull-Clark Hand Engine (exact dependency order) -->
+  <script src="/engine/cuts.js"></script>
+  <script src="/engine/themes.js"></script>
+  <script src="/engine/worlds.js"></script>
+  <script src="/engine/puzzle.js"></script>
+  <script src="/engine/scene.js"></script>
+  <script src="/engine/sound.js"></script>
+  <script src="/engine/fx.js"></script>
+  <script src="/engine/rooms.js"></script>
+  <script src="/engine/three.min.js"></script>
+  <script src="/engine/real-hand.js"></script>
+  <script src="/engine/hands.js"></script>
+  <script src="/engine/arena.js"></script>
+  <script src="/js/room-previews.js"></script>
+  <script src="/js/stage-runner.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>

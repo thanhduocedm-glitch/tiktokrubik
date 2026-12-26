@@ -1,0 +1,15 @@
+{
+  "name": "tiktok-rubik-speedsolve",
+  "version": "1.0.0",
+  "description": "Interactive 3D Avatar Rubik's Cube Speed-Solving & Stacking Game for TikTok LIVE (1080x1920)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "three": "^0.170.0",
+    "tiktok-live-connector": "^2.0.3",
+    "ws": "^8.18.0"
+  }
+}
